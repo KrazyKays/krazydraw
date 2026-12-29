@@ -220,6 +220,26 @@ test('révélation, téléchargement, puis nouvelle partie', async ({ page }, te
   await expect(page.locator('#modele-image')).toBeHidden();
 });
 
+test('« Copier mon dessin » met le PNG dans le presse-papiers', async ({ page, context }) => {
+  await context.grantPermissions(['clipboard-read', 'clipboard-write']);
+  await suivre(page);
+  await tracer(page, [0.1, 0.5], [0.9, 0.5]);
+  await page.getByRole('button', { name: 'Révéler' }).click();
+  await page.getByRole('button', { name: 'Copier mon dessin' }).click();
+  await expect(page.getByRole('button', { name: 'Copié !' })).toBeVisible();
+
+  const pixel = await page.evaluate(async () => {
+    const [contenu] = await navigator.clipboard.read();
+    if (!contenu) return null;
+    const image = await createImageBitmap(await contenu.getType('image/png'));
+    const ctx = new OffscreenCanvas(image.width, image.height).getContext('2d');
+    ctx?.drawImage(image, 0, 0);
+    const milieu = ctx?.getImageData(image.width / 2, image.height / 2, 1, 1).data ?? [];
+    return [...milieu].slice(0, 3);
+  });
+  expect(pixel).toEqual(NOIR);
+});
+
 test('tout tient à l’écran, sur petit téléphone, en paysage et sur ordinateur', async ({
   page,
 }, testInfo) => {
