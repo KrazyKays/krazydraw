@@ -1,24 +1,20 @@
 # KrazyDraw — Game Design Document
 
-État au 2026-12-29 : le code ne contient qu'une page provisoire (nom, version, mode `?debug=1`). Ce document note ce que le propriétaire a décrit, puis ce qui reste à décider avec `/grilling`.
+## 1. Concept
+- Une page web où l'on peut dessiner, et afficher en petit un **modèle** de dessin.
+- Jeu **à deux**, chacun avec sa page ouverte sur son appareil, dans la même pièce ou à distance avec un appel.
+- **Le guide** a le modèle : il le dessine en décrivant ses formes. **Le suiveur** dessine ce qu'il entend, sans le modèle, et essaie de deviner à la fin ce que c'est.
+- Aucun serveur : les deux pages ne communiquent pas, tout passe par la voix.
 
-## 1. Concept (décrit par le propriétaire)
-- Une page web où l'on peut dessiner, et afficher en petit un **modèle** de dessin, à partir d'une image copiée ou d'une URL d'image.
-- Jeu **à deux**, chacun avec sa page ouverte en local.
-- L'un dessine et décrit les formes qu'il fait. L'autre suit les instructions **sans avoir le modèle** et essaie de deviner à la fin ce que c'est.
+## 2. Règles en vigueur (première version, 2026-12-29)
+- **Feuille** : carrée, 1000 × 1000 unités sur tous les écrans, pour que les positions dictées correspondent.
+- **Grille** : optionnelle, 5 × 5, de A1 à E5 (C3 au centre), par-dessus le dessin. Elle n'apparaît pas dans le dessin partagé.
+- **Outils** : crayon en 7 couleurs et 3 épaisseurs, gomme (3 fois plus large que le crayon), annuler, tout effacer (annulable).
+- **Modèle** : galerie ou appareil photo, image collée, ou adresse d'image. Un toucher sur la vignette le masque ou l'affiche ; il reste masqué après un rechargement.
+- **Révélation** : dessin et modèle côte à côte chez le guide, dessin seul chez le suiveur. Un modèle masqué reste caché jusqu'à « Montrer le modèle », pour laisser deviner. On compare en posant les deux écrans côte à côte, ou en partageant son dessin en PNG (téléchargement si le partage n'existe pas).
+- **Reprise** : le dessin, la grille et le modèle sont conservés si la page se ferme. « Nouvelle partie » efface tout, après confirmation.
 
-## 2. Points à décider
-Aucune des propositions ci-dessous n'est validée.
-
-| Question | Proposition de l'agent |
-|---|---|
-| Même pièce ou à distance ? | Prévoir les deux : modèle masquable et partage du dessin |
-| Comment comparer à la fin ? | Écrans côte à côte, plus un bouton de partage, sans serveur |
-| Contenu de la première version ? | Feuille, outils, modèle, grille optionnelle et révélation |
-| Proportions de la feuille ? | Identiques sur tous les écrans, pour que les positions décrites correspondent |
-| Outils de dessin ? | Crayon, quelques couleurs, 3 épaisseurs, gomme, annuler, tout effacer |
-| Autres sources du modèle ? | Galerie et appareil photo, en plus du collage et de l'URL |
-| Le dessin est-il conservé après fermeture ? | À discuter |
-| Style visuel et sons ? | À discuter |
+## 3. Points à décider
+- Style visuel et sons : aujourd'hui sobre et muet.
 
 Idées pour plus tard, non validées : modèles intégrés par difficulté, chrono, mots interdits, formes géométriques seulement, un seul trait, replay accéléré, liaison entre les deux appareils.

@@ -1,0 +1,405 @@
+:root {
+  --fond: #f3efe6;
+  --encre: #26221c;
+  --bord: #8a8172;
+  --actif: #26221c;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+html,
+body {
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body {
+  background: var(--fond);
+  color: var(--encre);
+  font:
+    16px/1.4 system-ui,
+    sans-serif;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button,
+.bouton,
+input {
+  min-height: 44px;
+  border: 1px solid var(--bord);
+  border-radius: 8px;
+  background: #fff;
+  color: inherit;
+  font: inherit;
+  touch-action: manipulation;
+}
+
+button,
+.bouton {
+  padding: 0 12px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.4;
+}
+
+:focus-visible {
+  outline: 3px solid #1c7ed6;
+  outline-offset: 2px;
+}
+
+/* Portrait : modèle et menu en haut, feuille carrée au milieu, outils sous le pouce. */
+#jeu {
+  height: 100dvh;
+  display: grid;
+  /* 148px : les trois boutons du menu. Sur un petit écran, c'est la feuille qui rétrécit. */
+  grid-template: minmax(148px, 1fr) minmax(0, 100vw) auto / minmax(0, 1fr);
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left);
+  touch-action: none;
+}
+
+#haut {
+  display: flex;
+  gap: 8px;
+  min-height: 0;
+  padding: 4px;
+}
+
+#modele {
+  flex: 1;
+  min-width: 0;
+  max-height: 320px;
+  padding: 4px;
+  border-style: dashed;
+  background: transparent;
+  font-size: 14px;
+}
+
+#modele:disabled {
+  opacity: 1;
+  cursor: default;
+}
+
+#modele-image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#menu {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-start;
+  gap: 4px;
+}
+
+#zone-feuille {
+  container-type: size;
+  display: grid;
+  place-items: center;
+  min-height: 0;
+}
+
+#feuille {
+  position: relative;
+  width: min(100cqw, 100cqh);
+  aspect-ratio: 1;
+  box-shadow: 0 0 0 1px var(--bord);
+}
+
+#dessin {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: #fff;
+  cursor: crosshair;
+  touch-action: none;
+}
+
+/* Par-dessus le dessin, pour que ni les traits ni la gomme ne masquent les repères. */
+#grille {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  pointer-events: none;
+}
+
+#grille span {
+  padding: 1px 3px;
+  border: solid rgb(60 60 60 / 0.3);
+  border-width: 0 1px 1px 0;
+  color: rgb(60 60 60 / 0.75);
+  font-size: 11px;
+  line-height: 1.2;
+}
+
+#outils {
+  padding: 4px;
+}
+
+#couleurs,
+#actions {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+}
+
+#epaisseurs {
+  display: contents;
+}
+
+#outils button {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  height: 48px;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-size: 11px;
+}
+
+#outils button[aria-pressed='true'] {
+  background: #fff;
+  box-shadow: inset 0 0 0 3px var(--actif);
+}
+
+#outils svg {
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.pastille {
+  border: 1px solid rgb(0 0 0 / 0.35);
+  border-radius: 50%;
+}
+
+#couleurs .pastille {
+  width: 30px;
+  height: 30px;
+}
+
+#epaisseurs .pastille {
+  background: var(--encre);
+}
+
+/* Paysage et ordinateur : modèle à gauche, feuille au centre, outils à droite. */
+@media (min-aspect-ratio: 1/1) {
+  #jeu {
+    grid-template: minmax(0, 1fr) / clamp(130px, 24vw, 320px) minmax(0, 1fr) 112px;
+  }
+
+  #haut {
+    flex-direction: column;
+    justify-content: flex-start;
+  }
+
+  #modele {
+    min-height: 0;
+  }
+
+  #zone-feuille {
+    padding: 4px;
+  }
+
+  #outils {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-content: safe center;
+    /* Écran très bas : les outils défilent plutôt que de sortir de l'écran. */
+    overflow-y: auto;
+    touch-action: pan-y;
+  }
+
+  #couleurs,
+  #actions {
+    grid-template-columns: minmax(0, 1fr);
+    align-content: start;
+  }
+
+  #outils button {
+    height: clamp(44px, 9dvh, 60px);
+  }
+}
+
+#message {
+  position: fixed;
+  left: 50%;
+  bottom: calc(env(safe-area-inset-bottom) + 112px);
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  margin: 0;
+  padding: 10px 14px;
+  border-radius: 8px;
+  background: var(--encre);
+  color: #fff;
+  pointer-events: none;
+  transform: translateX(-50%);
+}
+
+dialog {
+  width: min(560px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  padding: 16px;
+  overflow: auto;
+  overscroll-behavior: contain;
+  border: 0;
+  border-radius: 12px;
+  background: var(--fond);
+  color: inherit;
+}
+
+dialog::backdrop {
+  background: rgb(0 0 0 / 0.5);
+}
+
+dialog h1,
+dialog h2 {
+  margin: 0 0 8px;
+  line-height: 1.2;
+}
+
+dialog p {
+  margin: 8px 0;
+}
+
+dialog ol {
+  margin: 8px 0;
+  padding-left: 24px;
+}
+
+#version {
+  margin-bottom: 0;
+  font-size: 13px;
+}
+
+.boutons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.boutons > * {
+  flex: 1 1 150px;
+}
+
+.bouton {
+  position: relative;
+  display: grid;
+  place-items: center;
+  text-align: center;
+}
+
+.bouton:focus-within {
+  outline: 3px solid #1c7ed6;
+}
+
+/* Le champ couvre son bouton : il reste accessible au clavier et au lecteur d'écran. */
+#fichier {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+#formulaire-adresse {
+  display: grid;
+  gap: 8px;
+  margin: 16px 0;
+}
+
+#adresse {
+  width: 100%;
+  padding: 0 12px;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+#erreur-modele {
+  color: #b02525;
+}
+
+#erreur-modele:empty {
+  display: none;
+}
+
+#comparaison {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 8px 0 12px;
+}
+
+#comparaison figure {
+  flex: 1 1 130px;
+  margin: 0;
+  text-align: center;
+}
+
+#montrer-modele {
+  width: 100%;
+  aspect-ratio: 1;
+}
+
+#comparaison img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  max-height: 60dvh;
+  border: 1px solid var(--bord);
+  background: #fff;
+  object-fit: contain;
+}
+
+#debug {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 4px);
+  left: calc(env(safe-area-inset-left) + 4px);
+  z-index: 1;
+  max-width: calc(100vw - 8px);
+  padding: 6px;
+  background: rgb(0 0 0 / 0.75);
+  color: #fff;
+  font: 12px/1.3 monospace;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+#debug pre {
+  margin: 0 0 6px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+#debug button {
+  color: #000;
+}
+
+#debug textarea:not([hidden]) {
+  display: block;
+  width: 100%;
+  height: 120px;
+  margin-top: 6px;
+}

@@ -3,7 +3,7 @@
 Jeu web statique, développé et déployé **uniquement par des agents IA**. Ce fichier fait foi : le lire avant toute tâche, le mettre à jour quand une décision change.
 
 ## 1. Vision du jeu
-- Concept, boucle de gameplay, public, plateformes cibles → **`docs/GDD.md`** (source de vérité game design), à compléter avec le propriétaire via `/grilling` avant le premier code de gameplay.
+- Concept, boucle de gameplay, public, plateformes cibles → **`docs/GDD.md`** (source de vérité game design), à compléter avec le propriétaire via `/grilling`.
 - Toute nouvelle mécanique doit servir la boucle principale. En cas de doute : `/prototype` jouable sur téléphone, puis itération.
 - Contenu 100 % original (pas de reprise de noms, personnages, assets ou niveaux de jeux existants).
 - **Le propriétaire** est développeur : vocabulaire technique bienvenu (sans remplissage). Mais il ne code pas sur ce projet : ne jamais lui demander de modifier du code, de lancer une commande ou d'aller sur GitHub ; les agents décident de l'implémentation et lui soumettent les choix de jeu et les arbitrages qui ont un vrai impact.
@@ -28,9 +28,12 @@ Jeu web statique, développé et déployé **uniquement par des agents IA**. Ce 
 
 ## 3. Structure
 ```
-index.html         # page et styles
+index.html         # page et fenêtres
 src/
-  main.ts          # point d'entrée
+  main.ts          # point d'entrée : état, boutons, fenêtres
+  feuille.ts       # canvas : tracé, doigt/souris, export PNG
+  image.ts         # chargement et réduction du modèle
+  style.css        # styles, portrait et paysage
   debug.ts         # mode ?debug=1
   config.ts        # réglages (valeurs magiques interdites ailleurs)
   systems/         # logique pure, testable, sans dépendance à l'affichage
