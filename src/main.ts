@@ -325,6 +325,20 @@ element('partager').addEventListener('click', async () => {
     if (!(erreur instanceof DOMException && erreur.name === 'AbortError')) telecharger(png);
   }
 });
+const boutonCopier = element('copier');
+boutonCopier.hidden = !navigator.clipboard?.write;
+boutonCopier.addEventListener('click', async () => {
+  if (!png) return;
+  // Retour dans le bouton : la fenêtre recouvre les messages habituels.
+  const libelle = 'Copier mon dessin';
+  try {
+    await navigator.clipboard.write([new ClipboardItem({ [png.type]: png })]);
+    boutonCopier.textContent = 'Copié !';
+  } catch {
+    boutonCopier.textContent = 'Copie refusée par le navigateur';
+  }
+  setTimeout(() => (boutonCopier.textContent = libelle), DUREE_MESSAGE_MS);
+});
 element('nouvelle-partie').addEventListener('click', () => {
   if (!window.confirm('Effacer le dessin et le modèle pour recommencer ?')) return;
   abandonnerModele();
