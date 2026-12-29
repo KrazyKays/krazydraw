@@ -150,6 +150,40 @@ test('modèle : adresse refusée, puis fichier, puis image collée', async ({ pa
   await expect(page.locator('#modele-image')).toBeVisible();
 });
 
+test('un modèle masqué ne se dévoile que sur demande à la révélation', async ({ page }) => {
+  await guider(page);
+  await page.locator('#modele').click();
+  await page.getByRole('button', { name: 'Révéler' }).click();
+  await expect(page.locator('#revelation')).toBeVisible();
+  await expect(page.locator('#revelation-modele')).toBeHidden();
+  await page.getByRole('button', { name: 'Montrer le modèle' }).click();
+  await expect(page.locator('#revelation-modele')).toBeVisible();
+});
+
+test('fermer la fenêtre abandonne un modèle lent', async ({ page }) => {
+  let repondre = () => {};
+  const attente = new Promise<void>((fin) => (repondre = fin));
+  await page.route('https://images.test/lente.svg', async (route) => {
+    await attente;
+    await route.fulfill({ contentType: 'image/svg+xml', body: SVG });
+  });
+  await page.getByRole('button', { name: 'Je guide' }).click();
+  await page.locator('#adresse').fill('https://images.test/lente.svg');
+  await page.getByRole('button', { name: 'Utiliser cette adresse' }).click();
+  await expect(page.locator('#chargement')).toBeVisible();
+  await page.getByRole('button', { name: 'Fermer' }).click();
+  await page.getByRole('button', { name: 'Révéler' }).click();
+  await expect(page.locator('#revelation')).toBeVisible();
+
+  const reponse = page.waitForResponse('https://images.test/lente.svg');
+  repondre();
+  await (await reponse).finished();
+  await page.waitForTimeout(200); // laisse à l'image le temps de se charger dans la page
+  await expect(page.locator('#revelation')).toBeVisible();
+  await expect(page.locator('#revelation-modele')).toBeHidden();
+  await expect(page.locator('#modele-image')).toBeHidden();
+});
+
 test('le bouton « Coller » prend l’image du presse-papiers', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await page.getByRole('button', { name: 'Je guide' }).click();
@@ -192,6 +226,8 @@ test('tout tient à l’écran, sur petit téléphone, en paysage et sur ordinat
   await guider(page);
   for (const [width, height] of [
     [320, 568],
+    [360, 560],
+    [375, 553],
     [393, 660],
     [430, 932],
     [740, 340],
@@ -216,4 +252,9 @@ test('tout tient à l’écran, sur petit téléphone, en paysage et sur ordinat
     expect(feuille?.width).toBeCloseTo(feuille?.height ?? 0, 0);
     expect(feuille?.width).toBeGreaterThan(Math.min(width, height) * 0.75);
   }
+
+  // Paysage très bas : le dernier outil s'atteint en défilant.
+  await page.setViewportSize({ width: 667, height: 280 });
+  await page.getByRole('button', { name: 'Grille' }).click();
+  await expect(page.locator('#grille')).toBeVisible();
 });

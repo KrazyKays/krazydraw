@@ -22,6 +22,9 @@ export const EPAISSEURS = [
   { nom: 'Trait moyen', taille: 14 },
   { nom: 'Trait épais', taille: 32 },
 ] as const;
+/** Diamètre des pastilles d'épaisseur : proche de la largeur du trait sur un téléphone. */
+export const ECHELLE_PASTILLE = 0.7;
+export const PASTILLE_MIN_PX = 4;
 /** La gomme est plus large que le crayon de même épaisseur, pour effacer sans viser. */
 export const FACTEUR_GOMME = 3;
 /** Points plus rapprochés ignorés (en unités de la feuille) : tracé identique, sauvegarde plus légère. */
@@ -34,3 +37,5 @@ export const TAILLE_MAX_MODELE = 800;
 export const QUALITE_MODELE = 0.8;
 
 export const DUREE_MESSAGE_MS = 5000;
+/** Laisse au navigateur le temps de lire le fichier téléchargé avant de libérer la mémoire. */
+export const DELAI_LIBERATION_MS = 10_000;

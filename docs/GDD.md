@@ -11,7 +11,7 @@
 - **Grille** : optionnelle, 5 × 5, de A1 à E5 (C3 au centre), par-dessus le dessin. Elle n'apparaît pas dans le dessin partagé.
 - **Outils** : crayon en 7 couleurs et 3 épaisseurs, gomme (3 fois plus large que le crayon), annuler, tout effacer (annulable).
 - **Modèle** : galerie ou appareil photo, image collée, ou adresse d'image. Un toucher sur la vignette le masque ou l'affiche ; il reste masqué après un rechargement.
-- **Révélation** : dessin et modèle côte à côte chez le guide, dessin seul chez le suiveur. On compare en posant les deux écrans côte à côte, ou en partageant son dessin en PNG (téléchargement si le partage n'existe pas).
+- **Révélation** : dessin et modèle côte à côte chez le guide, dessin seul chez le suiveur. Un modèle masqué reste caché jusqu'à « Montrer le modèle », pour laisser deviner. On compare en posant les deux écrans côte à côte, ou en partageant son dessin en PNG (téléchargement si le partage n'existe pas).
 - **Reprise** : le dessin, la grille et le modèle sont conservés si la page se ferme. « Nouvelle partie » efface tout, après confirmation.
 
 ## 3. Points à décider

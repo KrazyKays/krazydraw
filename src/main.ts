@@ -4,9 +4,12 @@ import {
   CASES_GRILLE,
   COULEURS,
   COULEUR_FEUILLE,
+  DELAI_LIBERATION_MS,
   DUREE_MESSAGE_MS,
+  ECHELLE_PASTILLE,
   EPAISSEURS,
   FACTEUR_GOMME,
+  PASTILLE_MIN_PX,
 } from './config';
 import { exporterPng, installerFeuille } from './feuille';
 import { chargerImage, reduireFichier } from './image';
@@ -116,8 +119,7 @@ const boutonsCouleur = COULEURS.map(({ nom, code }) => {
 });
 
 const boutonsEpaisseur = EPAISSEURS.map(({ nom, taille }) => {
-  // Taille proche de celle du trait sur un téléphone.
-  const diametre = `${Math.max(4, taille * 0.7)}px`;
+  const diametre = `${Math.max(PASTILLE_MIN_PX, taille * ECHELLE_PASTILLE)}px`;
   const bouton = creerChoix('epaisseurs', nom, { width: diametre, height: diametre });
   bouton.addEventListener('click', () => {
     epaisseur = taille;
@@ -164,6 +166,7 @@ let demandeModele = 0;
 async function utiliserModele(source: string | Blob): Promise<void> {
   const demande = ++demandeModele;
   erreurModele.textContent = '';
+  element('chargement').hidden = false;
   try {
     const adresse = typeof source === 'string' ? source : await reduireFichier(source);
     await chargerImage(adresse);
@@ -177,6 +180,8 @@ async function utiliserModele(source: string | Blob): Promise<void> {
         ? 'Cette adresse ne donne pas d’image, ou le site la bloque. Copie plutôt l’image elle-même, ou enregistre-la et passe par la galerie.'
         : 'Ce fichier n’est pas une image lisible.',
     );
+  } finally {
+    if (demande === demandeModele) element('chargement').hidden = true;
   }
 }
 
@@ -214,8 +219,15 @@ vignetteImage.addEventListener('error', () =>
 );
 vignette.addEventListener('click', () => modifier({ modeleMasque: !partie.modeleMasque }));
 element('ouvrir-modele').addEventListener('click', ouvrirChoixModele);
-element('retirer-modele').addEventListener('click', () => {
+/** Oublie l'image en cours de chargement : elle ne doit pas s'imposer plus tard. */
+function abandonnerModele(): void {
   demandeModele++;
+  element('chargement').hidden = true;
+}
+// Échap ou geste retour. Pas « close » : asynchrone, il annulerait une demande faite juste après.
+choixModele.addEventListener('cancel', abandonnerModele);
+element('retirer-modele').addEventListener('click', () => {
+  abandonnerModele();
   definirModele(null);
   choixModele.close();
 });
@@ -273,6 +285,8 @@ async function ouvrirRevelation(): Promise<void> {
 
   element('revelation-cadre-modele').hidden = modele === null;
   if (modele) element<HTMLImageElement>('revelation-modele').src = modele;
+  // Dans la même pièce, un modèle masqué ne se dévoile que sur demande.
+  montrerModeleRevele(!partie.modeleMasque);
   element('revelation-texte').textContent = modele
     ? 'Laisse d’abord le suiveur deviner, puis montre-lui le modèle.'
     : 'Alors, qu’as-tu dessiné ? Dis-le à voix haute, puis comparez vos deux écrans.';
@@ -280,6 +294,11 @@ async function ouvrirRevelation(): Promise<void> {
     ? 'Partager mon dessin'
     : 'Télécharger mon dessin';
   revelation.showModal();
+}
+
+function montrerModeleRevele(visible: boolean): void {
+  element('revelation-modele').hidden = !visible;
+  element('montrer-modele').hidden = visible;
 }
 
 function peutPartager(fichier: File): boolean {
@@ -291,11 +310,11 @@ function telecharger(fichier: File): void {
   lien.href = URL.createObjectURL(fichier);
   lien.download = fichier.name;
   lien.click();
-  // Laisse au navigateur le temps de lire le fichier.
-  setTimeout(() => URL.revokeObjectURL(lien.href), 10_000);
+  setTimeout(() => URL.revokeObjectURL(lien.href), DELAI_LIBERATION_MS);
 }
 
 element('ouvrir-revelation').addEventListener('click', () => void ouvrirRevelation());
+element('montrer-modele').addEventListener('click', () => montrerModeleRevele(true));
 element('partager').addEventListener('click', async () => {
   if (!png) return;
   if (!peutPartager(png)) return telecharger(png);
@@ -308,7 +327,7 @@ element('partager').addEventListener('click', async () => {
 });
 element('nouvelle-partie').addEventListener('click', () => {
   if (!window.confirm('Effacer le dessin et le modèle pour recommencer ?')) return;
-  demandeModele++;
+  abandonnerModele();
   definirModele(null);
   changerDessin([]);
   revelation.close();
@@ -322,7 +341,10 @@ function fermerFenetres(): void {
 }
 
 for (const bouton of document.querySelectorAll('[data-fermer]')) {
-  bouton.addEventListener('click', fermerFenetres);
+  bouton.addEventListener('click', () => {
+    abandonnerModele();
+    fermerFenetres();
+  });
 }
 element('ouvrir-aide').addEventListener('click', () => aide.showModal());
 element('role-guide').addEventListener('click', ouvrirChoixModele);

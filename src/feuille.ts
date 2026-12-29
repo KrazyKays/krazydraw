@@ -83,13 +83,16 @@ export function installerFeuille(canvas: HTMLCanvasElement, options: OptionsFeui
     if (ctx && enCours.trait.points.length > dejaTraces) tracer(ctx, enCours.trait, dejaTraces);
   });
 
-  // `lostpointercapture` suit aussi bien un lever de doigt qu'une interruption (appel, geste système).
-  canvas.addEventListener('lostpointercapture', (e) => {
+  const terminer = (e: PointerEvent) => {
     if (e.pointerId !== enCours?.pointeur) return;
     const { trait } = enCours;
     enCours = null;
     options.surTrait(trait);
-  });
+  };
+  // Plusieurs signaux pour une même fin : en rater un bloquerait tous les traits suivants.
+  canvas.addEventListener('pointerup', terminer);
+  canvas.addEventListener('pointercancel', terminer);
+  canvas.addEventListener('lostpointercapture', terminer);
 
   new ResizeObserver(() => {
     const cote = Math.round(canvas.clientWidth * window.devicePixelRatio);

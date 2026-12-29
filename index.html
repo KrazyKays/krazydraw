@@ -88,6 +88,7 @@
         <input id="adresse" type="url" inputmode="url" autocomplete="off" placeholder="https://…" />
         <button type="submit">Utiliser cette adresse</button>
       </form>
+      <p id="chargement" role="status" hidden>Chargement de l’image…</p>
       <p id="erreur-modele" role="alert"></p>
       <div class="boutons">
         <button id="retirer-modele" type="button">Retirer le modèle</button>
@@ -105,6 +106,7 @@
         </figure>
         <figure id="revelation-cadre-modele">
           <img id="revelation-modele" alt="Modèle" referrerpolicy="no-referrer" />
+          <button id="montrer-modele" type="button" hidden>Montrer le modèle</button>
           <figcaption>Le modèle</figcaption>
         </figure>
       </div>

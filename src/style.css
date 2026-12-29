@@ -64,7 +64,8 @@ button:disabled {
 #jeu {
   height: 100dvh;
   display: grid;
-  grid-template: minmax(0, 1fr) min(100vw, 62dvh) auto / minmax(0, 1fr);
+  /* 148px : les trois boutons du menu. Sur un petit écran, c'est la feuille qui rétrécit. */
+  grid-template: minmax(148px, 1fr) minmax(0, 100vw) auto / minmax(0, 1fr);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
   touch-action: none;
@@ -224,7 +225,10 @@ button:disabled {
   #outils {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    align-content: center;
+    align-content: safe center;
+    /* Écran très bas : les outils défilent plutôt que de sortir de l'écran. */
+    overflow-y: auto;
+    touch-action: pan-y;
   }
 
   #couleurs,
@@ -352,6 +356,11 @@ dialog ol {
   flex: 1 1 130px;
   margin: 0;
   text-align: center;
+}
+
+#montrer-modele {
+  width: 100%;
+  aspect-ratio: 1;
 }
 
 #comparaison img {
