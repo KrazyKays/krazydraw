@@ -220,6 +220,25 @@ test('révélation, téléchargement, puis nouvelle partie', async ({ page }, te
   await expect(page.locator('#modele-image')).toBeHidden();
 });
 
+test('« Nouveau » recommence de zéro depuis la feuille, après confirmation', async ({ page }) => {
+  await guider(page);
+  await tracer(page, [0.1, 0.5], [0.9, 0.5]);
+
+  page.once('dialog', (d) => void d.dismiss());
+  await page.getByRole('button', { name: 'Nouveau' }).click();
+  expect(await couleur(page, 0.5, 0.5)).toEqual(NOIR);
+  await expect(page.locator('#modele-image')).toBeVisible();
+
+  page.once('dialog', (d) => void d.accept());
+  await page.getByRole('button', { name: 'Nouveau' }).click();
+  await expect(page.locator('#aide')).toBeVisible();
+  await suivre(page);
+  await page.reload();
+  await expect(page.locator('#modele-image')).toBeHidden();
+  expect(await couleur(page, 0.5, 0.5)).toEqual(BLANC);
+  await expect(page.getByRole('button', { name: 'Annuler' })).toBeDisabled();
+});
+
 test('« Copier mon dessin » met le PNG dans le presse-papiers', async ({ page, context }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await suivre(page);
@@ -264,7 +283,9 @@ test('tout tient à l’écran, sur petit téléphone, en paysage et sur ordinat
         const dehors =
           left < -0.5 || top < -0.5 || right > innerWidth + 0.5 || bottom > innerHeight + 0.5;
         const nom = el.id || el.ariaLabel || el.textContent;
-        return dehors || width < 44 || height < 44 ? [`${nom} ${width}×${height}`] : [];
+        return dehors || width < 44 || height < 44 || el.scrollWidth > el.clientWidth
+          ? [`${nom} ${width}×${height}`]
+          : [];
       }),
     );
     expect(problemes, `${width}×${height}`).toEqual([]);

@@ -64,7 +64,7 @@ button:disabled {
 #jeu {
   height: 100dvh;
   display: grid;
-  /* 148px : les trois boutons du menu. Sur un petit écran, c'est la feuille qui rétrécit. */
+  /* 148px : le modèle reste lisible. Sur un petit écran, c'est la feuille qui rétrécit. */
   grid-template: minmax(148px, 1fr) minmax(0, 100vw) auto / minmax(0, 1fr);
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
     env(safe-area-inset-left);
@@ -101,10 +101,14 @@ button:disabled {
 }
 
 #menu {
-  display: flex;
-  flex-direction: column;
-  justify-content: flex-start;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: start;
   gap: 4px;
+}
+
+#menu button {
+  padding: 0 6px;
 }
 
 #zone-feuille {
