@@ -269,6 +269,7 @@ test('tout tient à l’écran, sur petit téléphone, en paysage et sur ordinat
     [375, 553],
     [393, 660],
     [430, 932],
+    [568, 320],
     [740, 340],
     [820, 1180],
     [1280, 720],
@@ -280,8 +281,15 @@ test('tout tient à l’écran, sur petit téléphone, en paysage et sur ordinat
     const problemes = await page.evaluate(() =>
       [...document.querySelectorAll('main button, #feuille')].flatMap((el) => {
         const { left, top, right, bottom, width, height } = el.getBoundingClientRect();
+        // Chaque zone garde ses boutons : déborder sur la voisine les rendrait intouchables.
+        const zone = el.closest('section')?.getBoundingClientRect() ?? new DOMRect();
         const dehors =
-          left < -0.5 || top < -0.5 || right > innerWidth + 0.5 || bottom > innerHeight + 0.5;
+          left < zone.left - 0.5 ||
+          top < zone.top - 0.5 ||
+          right > zone.right + 0.5 ||
+          bottom > zone.bottom + 0.5 ||
+          right > innerWidth + 0.5 ||
+          bottom > innerHeight + 0.5;
         const nom = el.id || el.ariaLabel || el.textContent;
         return dehors || width < 44 || height < 44 || el.scrollWidth > el.clientWidth
           ? [`${nom} ${width}×${height}`]

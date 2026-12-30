@@ -222,6 +222,11 @@ button:disabled {
     min-height: 0;
   }
 
+  /* Une seule colonne si le panneau est trop étroit pour deux boutons. */
+  #menu {
+    grid-template-columns: repeat(auto-fit, minmax(76px, 1fr));
+  }
+
   #zone-feuille {
     padding: 4px;
   }
