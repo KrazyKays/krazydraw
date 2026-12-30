@@ -339,14 +339,16 @@ boutonCopier.addEventListener('click', async () => {
   }
   setTimeout(() => (boutonCopier.textContent = libelle), DUREE_MESSAGE_MS);
 });
-element('nouvelle-partie').addEventListener('click', () => {
+function recommencer(): void {
   if (!window.confirm('Effacer le dessin et le modèle pour recommencer ?')) return;
   abandonnerModele();
   definirModele(null);
   changerDessin([]);
   revelation.close();
   aide.showModal();
-});
+}
+element('nouvelle-partie').addEventListener('click', recommencer);
+element('nouveau').addEventListener('click', recommencer);
 
 // --- Fenêtres ---
 

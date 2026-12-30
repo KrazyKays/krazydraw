@@ -12,7 +12,7 @@
 - **Outils** : crayon en 7 couleurs et 3 épaisseurs, gomme (3 fois plus large que le crayon), annuler, tout effacer (annulable).
 - **Modèle** : galerie ou appareil photo, image collée, ou adresse d'image. Un toucher sur la vignette le masque ou l'affiche ; il reste masqué après un rechargement.
 - **Révélation** : dessin et modèle côte à côte chez le guide, dessin seul chez le suiveur. Un modèle masqué reste caché jusqu'à « Montrer le modèle », pour laisser deviner. On compare en posant les deux écrans côte à côte, en copiant son dessin (PNG dans le presse-papiers), ou en le partageant (téléchargement si le partage n'existe pas).
-- **Reprise** : le dessin, la grille et le modèle sont conservés si la page se ferme. « Nouvelle partie » efface tout, après confirmation.
+- **Reprise** : le dessin, la grille et le modèle sont conservés si la page se ferme. « Nouveau » (menu) ou « Nouvelle partie » (révélation) efface tout, après confirmation, et repropose le choix du rôle.
 
 ## 3. Points à décider
 - Style visuel et sons : aujourd'hui sobre et muet.
